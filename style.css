@@ -1,0 +1,419 @@
+/* ===== RESET & BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background-color: #f5deb3;
+  color: #222;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 1.6rem;
+  padding: 10px 14px;
+  font-weight: bold;
+}
+
+/* ===== NAV ===== */
+nav {
+  background-color: #b03020;
+  padding: 0;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  padding: 12px 0;
+}
+
+nav ul li a {
+  color: #f0e0c0;
+  text-decoration: none;
+  font-size: 1rem;
+  font-family: Arial, sans-serif;
+  padding: 6px 10px;
+  border-radius: 3px;
+  transition: background 0.2s, color 0.2s;
+}
+
+nav ul li:hover a {
+  background-color: #fff;
+  color: #b03020;
+}
+
+/* ===== MAIN ===== */
+main {
+  padding: 20px 30px;
+}
+
+main h2 {
+  font-size: 1.4rem;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+/* ===== HOME BUTTONS ===== */
+.home-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+/* Custom CSS Button - based on neumorphic style */
+.btn {
+  display: inline-block;
+  padding: 18px 60px;
+  background: linear-gradient(145deg, #e8304a, #c0192c);
+  color: #fff;
+  font-size: 1.2rem;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  text-decoration: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0px #7a0d1a, -2px -2px 0px rgba(255,255,255,0.2) inset;
+  transition: transform 0.1s, box-shadow 0.1s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 5px;
+  background: #00bcd4;
+  border-radius: 0 0 4px 4px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 6px 6px 0px #7a0d1a;
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 2px 2px 0px #7a0d1a;
+}
+
+/* ===== QUOTE BOX ===== */
+.quote-box {
+  max-width: 760px;
+  margin: 0 auto 30px;
+  border: 1px solid #ccc;
+  background: #fff;
+  padding: 20px 30px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.quote-box h3 {
+  font-weight: bold;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+}
+
+.quote-box p {
+  font-style: italic;
+  line-height: 1.6;
+  color: #333;
+}
+
+#quote-author {
+  margin-top: 8px;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+/* ===== AUDIO DIV ===== */
+.audio-div {
+  background: #1a5c3a;
+  color: #fff;
+  padding: 24px 30px;
+  margin: 0 30px 30px;
+  border-radius: 6px;
+}
+
+.audio-div h3 {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.audio-div p {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  color: #d0f0d0;
+}
+
+.audio-div ul {
+  margin-left: 20px;
+  margin-bottom: 16px;
+  line-height: 1.9;
+}
+
+.audio-div ul li ul {
+  list-style: circle;
+}
+
+.audio-buttons {
+  display: flex;
+  gap: 16px;
+}
+
+.audio-buttons button {
+  flex: 1;
+  padding: 14px;
+  background: #fff;
+  color: #222;
+  font-size: 1rem;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.audio-buttons button:hover {
+  background: #e0ffe0;
+}
+
+/* ===== STOCKS PAGE ===== */
+.stocks-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 30px;
+  flex-wrap: wrap;
+}
+
+.stocks-controls input {
+  padding: 8px 12px;
+  font-size: 1rem;
+  border: 1px solid #aaa;
+  border-radius: 3px;
+  width: 130px;
+}
+
+.stocks-controls select {
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid #aaa;
+  border-radius: 3px;
+}
+
+.lookup-btn {
+  padding: 10px 20px;
+  background: #3a8a3a;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+  box-shadow: 2px 2px 0 #1a5a1a;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.lookup-btn:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 #1a5a1a; }
+.lookup-btn:active { transform: translateY(1px); box-shadow: 1px 1px 0 #1a5a1a; }
+
+.chart-container {
+  padding: 0 30px 20px;
+  background: #fff;
+  margin: 0 30px 30px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+/* ===== TOP STOCKS TABLE ===== */
+.top-stocks {
+  margin: 0 30px 30px;
+}
+
+.top-stocks h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.top-stocks table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.top-stocks th {
+  background: #b03020;
+  color: #fff;
+  padding: 10px 14px;
+  text-align: left;
+  font-family: Arial, sans-serif;
+  font-size: 0.95rem;
+}
+
+.top-stocks td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #eee;
+  vertical-align: middle;
+}
+
+.top-stocks tr:last-child td { border-bottom: none; }
+.top-stocks tr:hover td { background: #fdf5e6; }
+
+.top-stocks td a {
+  color: #1a3ca8;
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+.bull-icon, .bear-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* ===== DOGS PAGE ===== */
+.dogs-main {
+  padding: 10px 30px 20px;
+}
+
+.dogs-main h2 {
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+
+/* Carousel */
+.carousel {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #ddd;
+  min-height: 380px;
+}
+
+.carousel-inner {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+
+.carousel-inner img {
+  min-width: 100%;
+  max-width: 100%;
+  height: 420px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.7);
+  border: none;
+  font-size: 1.8rem;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: 50%;
+  z-index: 10;
+  color: #1a3ca8;
+  line-height: 1;
+}
+
+.carousel-btn.prev { left: 10px; }
+.carousel-btn.next { right: 10px; }
+.carousel-btn:hover { background: rgba(255,255,255,0.95); }
+
+.carousel-dots {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.carousel-dots span {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #aaa;
+  margin: 0 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.carousel-dots span.active { background: #1a3ca8; }
+
+/* Dog breed buttons */
+.breed-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  justify-content: center;
+}
+
+.breed-btn {
+  padding: 10px 18px;
+  background: linear-gradient(145deg, #e8304a, #c0192c);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #7a0d1a;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.breed-btn:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 #7a0d1a; }
+.breed-btn:active { transform: translateY(1px); box-shadow: 1px 1px 0 #7a0d1a; }
+
+/* Breed info box */
+.breed-info-box {
+  display: none;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 20px 24px;
+  max-width: 500px;
+  margin: 0 auto 20px;
+}
+
+.breed-info-box.visible { display: block; }
+
+.breed-info-box h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+  color: #b03020;
+}
+
+.breed-info-box p {
+  margin-bottom: 6px;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+/* Audio instructions for stocks page */
+.audio-div .extra-commands {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.3);
+}
+
+/* Error / loading messages */
+.status-msg {
+  padding: 10px 20px;
+  color: #666;
+  font-style: italic;
+}

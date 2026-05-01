@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>INST377 - Stocks</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>INST377 - Stocks</h1>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="stocks.html">Stocks</a></li>
+      <li><a href="dogs.html">Dogs</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- Stock Lookup Controls -->
+    <div class="stocks-controls">
+      <input type="text" id="ticker-input" placeholder="e.g. AAPL" value="AAPL"/>
+      <select id="days-select">
+        <option value="30">30 Days</option>
+        <option value="60">60 Days</option>
+        <option value="90">90 Days</option>
+      </select>
+      <button class="lookup-btn" onclick="lookupStock()">Lookup!</button>
+    </div>
+
+    <p class="status-msg" id="chart-status"></p>
+
+    <!-- Chart -->
+    <div class="chart-container">
+      <canvas id="stockChart"></canvas>
+    </div>
+
+    <!-- Top 5 Reddit Stocks -->
+    <div class="top-stocks">
+      <h2>Top 5 Stocks on Reddit</h2>
+      <table id="reddit-table">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Comment Count</th>
+            <th>Sentiment</th>
+            
+          </tr>
+        </thead>
+        <tbody id="reddit-tbody">
+          <tr><td colspan="4">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Audio Div -->
+  <div class="audio-div">
+    <h3>🎙️ In this web page there are options to Navigate using Audio!</h3>
+    <p>Ensure your Mic is enabled to be able to use this feature</p>
+    <ul>
+      <li>Navigate to a Different Page
+        <ul><li>Say: <strong>Navigate to &lt;page&gt;</strong></li></ul>
+      </li>
+      <li>Change the Page Color
+        <ul><li>Say: <strong>Change the color to &lt;color&gt;</strong></li></ul>
+      </li>
+      <li>Say Hello Back to you!
+        <ul><li>Say: <strong>Hello</strong></li></ul>
+      </li>
+      <li class="extra-commands">Lookup a Stock
+        <ul><li>Say: <strong>Lookup &lt;stock ticker&gt;</strong></li></ul>
+      </li>
+    </ul>
+    <div class="audio-buttons">
+      <button onclick="startListening()">Turn On Listening</button>
+      <button onclick="stopListening()">Turn Off Listening</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/annyang/2.6.1/annyang.min.js"></script>
+  <script>
+    // ===== CONFIG =====
+    const POLYGON_API_KEY = 'KUVxgTPA4h8CTw4ZMzZO0AfYyaGduQj2';
+
+    let stockChart = null;
+
+    // ===== EPOCH DATE HELPER =====
+    function epochToDate(ms) {
+      const d = new Date(ms);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // ===== STOCK LOOKUP =====
+    async function lookupStock(ticker, days) {
+      ticker = ticker || document.getElementById('ticker-input').value.trim().toUpperCase();
+      days   = days   || parseInt(document.getElementById('days-select').value);
+
+      if (!ticker) { alert('Please enter a ticker symbol'); return; }
+
+      const status = document.getElementById('chart-status');
+      status.textContent = `Loading ${ticker} data...`;
+
+      const toDate   = new Date();
+      const fromDate = new Date();
+      fromDate.setDate(toDate.getDate() - days);
+
+      const format = d => d.toISOString().split('T')[0];
+      const url = `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/${format(fromDate)}/${format(toDate)}?adjusted=true&sort=asc&apiKey=${POLYGON_API_KEY}`;
+
+      try {
+        const res  = await fetch(url);
+        const data = await res.json();
+
+        if (!data.results || data.results.length === 0) {
+          status.textContent = `No data found for "${ticker}". Check the ticker and try again.`;
+          return;
+        }
+
+        status.textContent = '';
+        const labels = data.results.map(r => epochToDate(r.t));
+        const prices = data.results.map(r => r.c); // closing price
+
+        renderChart(ticker, labels, prices);
+      } catch (e) {
+        status.textContent = 'Error fetching stock data. Check your API key or CORS plugin.';
+        console.error(e);
+      }
+    }
+
+    function renderChart(ticker, labels, prices) {
+      const ctx = document.getElementById('stockChart').getContext('2d');
+      if (stockChart) stockChart.destroy();
+
+      stockChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: '($) Stock Price',
+            data: prices,
+            borderColor: '#5bc8f5',
+            backgroundColor: 'rgba(91,200,245,0.15)',
+            pointBackgroundColor: '#5bc8f5',
+            pointRadius: 4,
+            tension: 0.1,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } },
+          scales: {
+            x: { grid: { color: '#ddd' } },
+            y: { grid: { color: '#ddd' } }
+          }
+        }
+      });
+    }
+
+    // Voice command hook
+    function lookupStockFromVoice(ticker) {
+      document.getElementById('ticker-input').value = ticker;
+      document.getElementById('days-select').value = '30';
+      lookupStock(ticker, 30);
+    }
+
+    // ===== REDDIT TOP 5 STOCKS =====
+    async function loadRedditStocks() {
+      try {
+        const res  = await fetch('https://apewisdom.io/api/v1.0/filter/all-stocks/page/1');
+        const data = await res.json();
+        const top5 = data.results.slice(0, 5);
+
+        const tbody = document.getElementById('reddit-tbody');
+        tbody.innerHTML = '';
+
+        top5.forEach(stock => {
+          const tr = document.createElement('tr');
+
+          // Ticker with Yahoo Finance link
+          const tdTicker = document.createElement('td');
+          const a = document.createElement('a');
+          a.href = `https://finance.yahoo.com/quote/${stock.ticker}`;
+          a.target = '_blank';
+          a.textContent = stock.ticker;
+          tdTicker.appendChild(a);
+
+          // Comment Count (mentions from API)
+          const tdMentions = document.createElement('td');
+          tdMentions.textContent = stock.mentions;
+
+          // Sentiment — bull or bear image based on sentiment score
+          const tdSentiment = document.createElement('td');
+          const isBullish = stock.sentiment > 0;
+          const img = document.createElement('img');
+          img.src = isBullish ? 'bull.png' : 'bear.png';
+          img.alt = isBullish ? 'Bullish' : 'Bearish';
+          img.style.cssText = 'height: 60px; width: auto; object-fit: contain;';
+          tdSentiment.appendChild(img);
+
+          tr.appendChild(tdTicker);
+          tr.appendChild(tdMentions);
+          tr.appendChild(tdSentiment);
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        document.getElementById('reddit-tbody').innerHTML = '<tr><td colspan="4">Failed to load Reddit data.</td></tr>';
+        console.error(e);
+      }
+    }
+
+    // Init
+    loadRedditStocks();
+    lookupStock('AAPL', 30);
+  </script>
+  <script src="audio.js"></script>
+</body>
+</html>

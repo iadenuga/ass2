@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>INST377 - Doggos</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <h1>INST377 - Doggos</h1>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="stocks.html">Stocks</a></li>
+      <li><a href="dogs.html">Dogs</a></li>
+    </ul>
+  </nav>
+
+  <main class="dogs-main">
+    <h2>Doggos! 🐕</h2>
+
+    <!-- Carousel -->
+    <div class="carousel" id="dog-carousel">
+      <button class="carousel-btn prev" onclick="prevSlide()">&#8249;</button>
+      <div class="carousel-inner" id="carousel-inner"></div>
+      <button class="carousel-btn next" onclick="nextSlide()">&#8250;</button>
+    </div>
+    <div class="carousel-dots" id="carousel-dots"></div>
+
+    <!-- Breed Info Box (hidden until a breed button is clicked) -->
+    <div class="breed-info-box" id="breed-info-box">
+      <h3 id="breed-name"></h3>
+      <p id="breed-desc"></p>
+      <p><strong>Life Span:</strong> <span id="breed-life"></span></p>
+    </div>
+
+    <!-- Breed Buttons (dynamically generated) -->
+    <div class="breed-buttons" id="breed-buttons">
+      <p>Loading breeds...</p>
+    </div>
+  </main>
+
+  <!-- Audio Div -->
+  <div class="audio-div">
+    <h3>🎙️ In this web page there are options to Navigate using Audio!</h3>
+    <p>Ensure your Mic is enabled to be able to use this feature</p>
+    <ul>
+      <li>Navigate to a Different Page
+        <ul><li>Say: <strong>Navigate to &lt;page&gt;</strong></li></ul>
+      </li>
+      <li>Change the Page Color
+        <ul><li>Say: <strong>Change the color to &lt;color&gt;</strong></li></ul>
+      </li>
+      <li>Say Hello Back to you!
+        <ul><li>Say: <strong>Hello</strong></li></ul>
+      </li>
+      <li class="extra-commands">Load a Dog Breed
+        <ul><li>Say: <strong>Load Dog Breed &lt;breed name&gt;</strong></li></ul>
+      </li>
+    </ul>
+    <div class="audio-buttons">
+      <button onclick="startListening()">Turn On Listening</button>
+      <button onclick="stopListening()">Turn Off Listening</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/annyang/2.6.1/annyang.min.js"></script>
+  <script>
+    // ===== CAROUSEL =====
+    let currentSlide = 0;
+    let totalSlides = 0;
+    let allBreeds = [];
+
+    function goToSlide(n) {
+      currentSlide = n;
+      document.getElementById('carousel-inner').style.transform = `translateX(-${n * 100}%)`;
+      document.querySelectorAll('.carousel-dots span').forEach((dot, i) => {
+        dot.classList.toggle('active', i === n);
+      });
+    }
+
+    function prevSlide() {
+      goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+    }
+
+    function nextSlide() {
+      goToSlide((currentSlide + 1) % totalSlides);
+    }
+
+    function showBreedInfo(breed) {
+      const box  = document.getElementById('breed-info-box');
+      const attr = breed.attributes;
+      document.getElementById('breed-name').textContent = attr.name;
+      document.getElementById('breed-desc').textContent = attr.description || 'No description available.';
+      document.getElementById('breed-life').textContent =
+        `${attr.life?.min ?? '?'} – ${attr.life?.max ?? '?'} years`;
+      box.classList.add('visible');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function loadDogBreedFromVoice(breedName) {
+      const lower = breedName.toLowerCase().trim();
+      const found = allBreeds.find(b => b.attributes.name.toLowerCase() === lower);
+      if (found) showBreedInfo(found);
+      else alert(`Breed "${breedName}" not found.`);
+    }
+
+    async function init() {
+      try {
+        // Step 1: fetch 10 random images
+        const imgRes  = await fetch('https://dog.ceo/api/breeds/image/random/10');
+        const imgData = await imgRes.json();
+        const imgs    = imgData.message;
+        totalSlides   = imgs.length;
+
+        // Step 2: build carousel from images
+        const inner = document.getElementById('carousel-inner');
+        const dots  = document.getElementById('carousel-dots');
+        inner.innerHTML = '';
+        dots.innerHTML  = '';
+
+        imgs.forEach((src, i) => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = 'Random dog';
+          inner.appendChild(img);
+
+          const dot = document.createElement('span');
+          if (i === 0) dot.classList.add('active');
+          dot.addEventListener('click', () => goToSlide(i));
+          dots.appendChild(dot);
+        });
+        goToSlide(0);
+
+        // Step 3: extract unique breed slugs from image URLs
+        // URL format: https://images.dog.ceo/breeds/golden-retriever/img.jpg
+        const slugs = [...new Set(
+          imgs.map(url => url.split('/breeds/')[1].split('/')[0])
+        )];
+
+        // Step 4: fetch all breed details from dogapi.dog
+        const breedRes  = await fetch('https://dogapi.dog/api/v2/breeds?page[size]=200');
+        const breedData = await breedRes.json();
+        allBreeds = breedData.data;
+
+        // Step 5: build one button per slug found in images
+        const container = document.getElementById('breed-buttons');
+        container.innerHTML = '';
+
+        slugs.forEach(slug => {
+          const displayName = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+          // find matching breed info from dogapi.dog
+          const matched = allBreeds.find(b =>
+            b.attributes.name.toLowerCase() === slug.replace(/-/g, ' ')
+          );
+
+          const btn = document.createElement('button');
+          btn.textContent = displayName;
+          btn.className = 'breed-btn';
+          btn.addEventListener('click', () => {
+            if (matched) {
+              showBreedInfo(matched);
+            } else {
+              document.getElementById('breed-name').textContent = displayName;
+              document.getElementById('breed-desc').textContent = 'No additional description available.';
+              document.getElementById('breed-life').textContent = 'Unknown';
+              document.getElementById('breed-info-box').classList.add('visible');
+            }
+          });
+          container.appendChild(btn);
+        });
+
+      } catch (e) {
+        document.getElementById('breed-buttons').innerHTML = '<p>Failed to load breeds.</p>';
+        console.error(e);
+      }
+    }
+
+    init();
+  </script>
+  <script src="audio.js"></script>
+</body>
+</html>

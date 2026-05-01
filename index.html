@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>INST377 - Activities</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>INST377 - Activities</h1>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="stocks.html">Stocks</a></li>
+      <li><a href="dogs.html">Dogs</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <h2>These are some different activities we can try!</h2>
+    <div class="home-buttons">
+      <a href="stocks.html" class="btn">Stocks</a>
+      <a href="dogs.html" class="btn">Dogs</a>
+    </div>
+
+    <div class="quote-box">
+      <h3>Quote of the Page Load</h3>
+      <p id="quote-text">Loading...</p>
+      <p id="quote-author"></p>
+    </div>
+  </main>
+
+  <div class="audio-div">
+    <h3>🎙️ In this web page there are options to Navigate using Audio!</h3>
+    <p>Ensure your Mic is enabled to be able to use this feature</p>
+    <ul>
+      <li>Navigate to a Different Page
+        <ul><li>Say: <strong>Navigate to &lt;page&gt;</strong></li></ul>
+      </li>
+      <li>Change the Page Color
+        <ul><li>Say: <strong>Change the color to &lt;color&gt;</strong></li></ul>
+      </li>
+      <li>Say Hello Back to you!
+        <ul><li>Say: <strong>Hello</strong></li></ul>
+      </li>
+    </ul>
+    <div class="audio-buttons">
+      <button onclick="startListening()">Turn On Listening</button>
+      <button onclick="stopListening()">Turn Off Listening</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/annyang/2.6.1/annyang.min.js"></script>
+  <script src="audio.js"></script>
+  <script>
+    // Load quote
+    fetch('https://zenquotes.io/api/random')
+      .then(r => r.json())
+      .then(data => {
+        // ZenQuotes returns an array: [{ q: "quote", a: "author" }]
+        document.getElementById('quote-text').textContent = `"${data[0].q}"`;
+        document.getElementById('quote-author').textContent = `— ${data[0].a}`;
+      })
+      .catch(() => {
+       
+        document.getElementById('quote-text').textContent = '"Make sure the Allow CORS extension is enabled in your browser."';
+        document.getElementById('quote-author').textContent = '— Setup Reminder';
+      });
+  </script>
+</body>
+</html>
